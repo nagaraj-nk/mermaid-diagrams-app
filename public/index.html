@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mermaid.js Diagrams Showcase</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.13.0/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface-hover: #222633;
+      --border: #2a2e3d;
+      --text: #e4e6ed;
+      --text-muted: #8b8fa3;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --fire: #f97316;
+      --fire-glow: rgba(249, 115, 22, 0.12);
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--surface) 0%, #1e1533 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 2rem 1.5rem;
+    }
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+    .header p { color: var(--text-muted); font-size: 0.95rem; max-width: 700px; }
+
+    /* Fire explanation banner */
+    .fire-banner {
+      margin: 1.5rem 2rem 0;
+      background: var(--fire-glow);
+      border: 1px solid rgba(249, 115, 22, 0.3);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .fire-banner .icon { font-size: 1.5rem; flex-shrink: 0; }
+    .fire-banner .content h3 { font-size: 0.9rem; color: var(--fire); margin-bottom: 0.25rem; }
+    .fire-banner .content p { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* Navigation tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      padding: 1.25rem 2rem;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-tab {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .nav-tab:hover { background: var(--surface-hover); color: var(--text); }
+    .nav-tab.active {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+      color: #818cf8;
+    }
+    .nav-tab.fire-tab.active {
+      background: var(--fire-glow);
+      border-color: var(--fire);
+      color: var(--fire);
+    }
+
+    /* Diagram grid */
+    .diagrams-container { padding: 1.5rem 2rem 3rem; }
+
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .diagram-card:hover { border-color: var(--accent); }
+    .diagram-card.fire-card:hover { border-color: var(--fire); }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-stable { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+    .badge-new { background: rgba(234, 179, 8, 0.15); color: var(--yellow); }
+    .badge-hot { background: var(--fire-glow); color: var(--fire); }
+    .badge-experimental { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+
+    .card-body { padding: 1.5rem; }
+
+    /* Mermaid diagram container */
+    .mermaid-wrapper {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 1.5rem;
+      overflow-x: auto;
+      min-height: 100px;
+    }
+    .mermaid-wrapper .mermaid { display: flex; justify-content: center; }
+
+    /* Code toggle */
+    .code-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      transition: background 0.2s;
+    }
+    .code-toggle:hover { background: var(--surface-hover); }
+
+    .code-block {
+      display: none;
+      padding: 1rem 1.25rem;
+      background: #12141c;
+      border-top: 1px solid var(--border);
+    }
+    .code-block.open { display: block; }
+    .code-block pre {
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 0.8rem;
+      color: #a5b4fc;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      display: flex;
+      gap: 1.5rem;
+      padding: 1rem 2rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .stat { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+    .stat-num { font-weight: 700; color: var(--accent); }
+    .stat-label { color: var(--text-muted); }
+
+    @media (max-width: 768px) {
+      .header { padding: 1.5rem 1rem 1rem; }
+      .header h1 { font-size: 1.5rem; }
+      .nav-tabs { padding: 1rem; }
+      .diagrams-container { padding: 1rem; }
+      .fire-banner { margin: 1rem 1rem 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🧜‍♀️ Mermaid.js Diagrams Showcase</h1>
+  <p>Interactive gallery of all Mermaid diagram types — from classic flowcharts to the latest 🔥 additions like Sankey, Architecture, Kanban, and more.</p>
+</div>
+
+<div class="fire-banner">
+  <span class="icon">🔥</span>
+  <div class="content">
+    <h3>Why the fire icons?</h3>
+    <p>The 🔥 emoji marks <strong>recently added diagram types</strong> in Mermaid.js. These are the newest features — still hot off the press. Some were added in v10.x and v11.x releases. The 🦺⚠️ on C4 means it's <strong>experimental</strong> and may have breaking changes.</p>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><span class="stat-num">24</span><span class="stat-label">Total Diagram Types</span></div>
+  <div class="stat"><span class="stat-num">10</span><span class="stat-label">Classic ✅</span></div>
+  <div class="stat"><span class="stat-num">9</span><span class="stat-label">Hot & New 🔥</span></div>
+  <div class="stat"><span class="stat-num">4</span><span class="stat-label">Newer 🆕</span></div>
+  <div class="stat"><span class="stat-num">1</span><span class="stat-label">Experimental 🦺</span></div>
+</div>
+
+<div class="nav-tabs">
+  <div class="nav-tab active" data-filter="all">All Diagrams</div>
+  <div class="nav-tab" data-filter="stable">✅ Classic</div>
+  <div class="nav-tab fire-tab" data-filter="hot">🔥 Hot & New</div>
+  <div class="nav-tab" data-filter="new">🆕 Newer</div>
+  <div class="nav-tab" data-filter="experimental">🦺 Experimental</div>
+</div>
+
+<div class="diagrams-container" id="diagrams"></div>
+
+<script>
+// All diagram definitions
+const diagrams = [
+  // ── Classic / Stable ──
+  {
+    title: 'Flowchart',
+    category: 'stable',
+    badge: 'Stable',
+    code: `flowchart TD
+    A[Start] -->|User Request| B{Authentication}
+    B -->|Valid| C[Load Dashboard]
+    B -->|Invalid| D[Show Login]
+    C --> E[Fetch Data]
+    E --> F[Render UI]
+    D -->|Retry| B
+    F --> G[User Interaction]
+    G -->|Logout| D
+    G -->|Action| E`
+  },
+  {
+    title: 'Sequence Diagram',
+    category: 'stable',
+    badge: 'Stable',
+    code: `sequenceDiagram
+    participant U as User
+    participant FE as Frontend
+    participant API as API Gateway
+    participant DB as Database
+
+    U->>FE: Click Submit
+    FE->>API: POST /api/orders
+    API->>DB: INSERT order
+    DB-->>API: order_id: 42
+    API-->>FE: 201 Created
+    FE-->>U: Show confirmation
+    Note over API,DB: Async notification
+    API-)DB: Update analytics`
+  },
+  {
+    title: 'Class Diagram',
+    category: 'stable',
+    badge: 'Stable',
+    code: `classDiagram
+    class User {
+      +String name
+      +String email
+      +login()
+      +logout()
+    }
+    class Order {
+      +int id
+      +Date createdAt
+      +calcTotal() float
+    }
+    class Product {
+      +String name
+      +float price
+    }
+    User "1" --> "*" Order : places
+    Order "*" --> "*" Product : contains`
+  },
+  {
+    title: 'State Diagram',
+    category: 'stable',
+    badge: 'Stable',
+    code: `stateDiagram-v2
+    [*] --> Idle
+    Idle --> Processing : Submit
+    Processing --> Validating : Parse Input
+    Validating --> Success : Valid
+    Validating --> Error : Invalid
+    Success --> [*]
+    Error --> Idle : Retry
+    Processing --> Error : Timeout`
+  },
+  {
+    title: 'Entity Relationship Diagram',
+    category: 'stable',
+    badge: 'Stable',
+    code: `erDiagram
+    CUSTOMER ||--o{ ORDER : places
+    ORDER ||--|{ LINE_ITEM : contains
+    PRODUCT ||--o{ LINE_ITEM : "appears in"
+    CUSTOMER {
+        string name
+        string email
+        int id PK
+    }
+    ORDER {
+        int id PK
+        date created
+        string status
+    }
+    PRODUCT {
+        int id PK
+        string name
+        float price
+    }`
+  },
+  {
+    title: 'User Journey',
+    category: 'stable',
+    badge: 'Stable',
+    code: `journey
+    title Developer Onboarding Experience
+    section Sign Up
+      Visit website: 5: Dev
+      Create account: 3: Dev
+      Verify email: 2: Dev
+    section Setup
+      Install CLI: 4: Dev
+      Configure project: 3: Dev
+      Run first build: 4: Dev
+    section First Deploy
+      Push to repo: 5: Dev
+      Watch CI pipeline: 4: Dev
+      See it live: 5: Dev`
+  },
+  {
+    title: 'Gantt Chart',
+    category: 'stable',
+    badge: 'Stable',
+    code: `gantt
+    title Sprint 24 - Q1 Release
+    dateFormat YYYY-MM-DD
+    section Backend
+      API Design        :a1, 2026-01-06, 5d
+      Database Schema    :a2, after a1, 3d
+      API Implementation :a3, after a2, 7d
+    section Frontend
+      UI Mockups         :b1, 2026-01-06, 4d
+      Component Build    :b2, after b1, 6d
+      Integration        :b3, after a3, 4d
+    section Testing
+      Unit Tests         :c1, after a3, 3d
+      E2E Tests          :c2, after b3, 3d
+      Release            :milestone, after c2, 0d`
+  },
+  {
+    title: 'Pie Chart',
+    category: 'stable',
+    badge: 'Stable',
+    code: `pie showData
+    title Cloud Provider Market Share 2025
+    "AWS" : 31
+    "Azure" : 25
+    "GCP" : 11
+    "Others" : 33`
+  },
+  {
+    title: 'Requirement Diagram',
+    category: 'stable',
+    badge: 'Stable',
+    code: `requirementDiagram
+    requirement high_availability {
+      id: REQ-001
+      text: System uptime >= 99.9%
+      risk: high
+      verifymethod: test
+    }
+    element load_balancer {
+      type: service
+    }
+    element health_check {
+      type: monitor
+    }
+    load_balancer - satisfies -> high_availability
+    health_check - verifies -> high_availability`
+  },
+  {
+    title: 'GitGraph Diagram',
+    category: 'stable',
+    badge: 'Stable',
+    code: `gitGraph
+    commit id: "init"
+    commit id: "setup"
+    branch feature/auth
+    checkout feature/auth
+    commit id: "add login"
+    commit id: "add JWT"
+    checkout main
+    branch feature/ui
+    commit id: "navbar"
+    checkout main
+    merge feature/auth id: "merge auth"
+    merge feature/ui id: "merge ui"
+    commit id: "v1.0" tag: "release"`
+  },
+
+  // ── Experimental ──
+  {
+    title: 'C4 Diagram',
+    category: 'experimental',
+    badge: 'Experimental',
+    code: `C4Context
+    title System Context for E-Commerce Platform
+
+    Person(customer, "Customer", "Buys products online")
+    System(ecom, "E-Commerce Platform", "Handles orders and payments")
+    System_Ext(payment, "Payment Gateway", "Processes credit cards")
+    System_Ext(email, "Email Service", "Sends notifications")
+
+    Rel(customer, ecom, "Browses & purchases")
+    Rel(ecom, payment, "Processes payments")
+    Rel(ecom, email, "Sends order confirmations")`
+  },
+
+  // ── Newer ──
+  {
+    title: 'Mindmap',
+    category: 'new',
+    badge: 'New',
+    code: `mindmap
+  root((DevOps))
+    CI/CD
+      GitHub Actions
+      Jenkins
+      GitLab CI
+    Containers
+      Docker
+      Kubernetes
+      Podman
+    Cloud
+      AWS
+      Azure
+      GCP
+    Monitoring
+      Prometheus
+      Grafana
+      Datadog`
+  },
+  {
+    title: 'Timeline',
+    category: 'new',
+    badge: 'New',
+    code: `timeline
+    title History of JavaScript Frameworks
+    2010 : Backbone.js
+         : Knockout.js
+    2013 : React by Facebook
+         : AngularJS 1.x
+    2014 : Vue.js by Evan You
+    2016 : Angular 2+
+         : Next.js
+    2019 : Svelte 3
+    2021 : Remix
+         : SolidJS
+    2023 : Astro 3
+         : htmx revival`
+  },
+  {
+    title: 'Quadrant Chart',
+    category: 'new',
+    badge: 'New',
+    code: `quadrantChart
+    title Tech Skill Investment Matrix
+    x-axis Low Market Demand --> High Market Demand
+    y-axis Low Complexity --> High Complexity
+    quadrant-1 Master these
+    quadrant-2 Niche expertise
+    quadrant-3 Skip or automate
+    quadrant-4 Quick wins
+    Kubernetes: [0.82, 0.78]
+    Docker: [0.85, 0.35]
+    Rust: [0.55, 0.85]
+    Python: [0.90, 0.30]
+    COBOL: [0.15, 0.40]
+    TypeScript: [0.88, 0.45]
+    Terraform: [0.75, 0.60]`
+  },
+  {
+    title: 'ZenUML',
+    category: 'new',
+    badge: 'New',
+    code: `zenuml
+    @Actor User
+    @Boundary WebApp
+    @Control AuthService
+    @Entity Database
+
+    User->WebApp.login(credentials) {
+      WebApp->AuthService.validate(credentials) {
+        AuthService->Database.findUser(email)
+        if (found) {
+          return token
+        } else {
+          return error
+        }
+      }
+    }`
+  },
+
+  // ── Hot / Latest 🔥 ──
+  {
+    title: 'Sankey Diagram',
+    category: 'hot',
+    badge: 'Hot',
+    code: `sankey-beta
+
+    Traffic,Organic Search,5000
+    Traffic,Paid Ads,3000
+    Traffic,Social Media,2000
+    Traffic,Direct,1500
+    Organic Search,Landing Page,4000
+    Organic Search,Blog,1000
+    Paid Ads,Landing Page,2500
+    Paid Ads,Product Page,500
+    Social Media,Landing Page,1200
+    Social Media,Blog,800
+    Direct,Dashboard,1500
+    Landing Page,Sign Up,3500
+    Landing Page,Bounce,4200
+    Blog,Sign Up,800
+    Product Page,Purchase,400
+    Sign Up,Active User,2800
+    Sign Up,Churn,1500`
+  },
+  {
+    title: 'XY Chart',
+    category: 'hot',
+    badge: 'Hot',
+    code: `xychart-beta
+    title "Monthly API Requests (millions)"
+    x-axis [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec]
+    y-axis "Requests (M)" 0 --> 150
+    bar [12, 25, 38, 52, 61, 78, 95, 88, 102, 118, 130, 145]
+    line [10, 22, 35, 48, 58, 72, 88, 85, 98, 112, 125, 140]`
+  },
+  {
+    title: 'Block Diagram',
+    category: 'hot',
+    badge: 'Hot',
+    code: `block-beta
+    columns 3
+    Frontend:3
+    block:backend:2
+      columns 2
+      API["API Gateway"]
+      Auth["Auth Service"]
+      Orders["Order Service"]
+      Products["Product Service"]
+    end
+    Database
+    block:infra:3
+      columns 3
+      Redis["Cache (Redis)"]
+      Queue["Message Queue"]
+      Logs["Log Aggregator"]
+    end
+
+    Frontend --> API
+    API --> Auth
+    API --> Orders
+    API --> Products
+    Orders --> Database
+    Products --> Database`
+  },
+  {
+    title: 'Packet Diagram',
+    category: 'hot',
+    badge: 'Hot',
+    code: `packet-beta
+    0-15: "Source Port"
+    16-31: "Destination Port"
+    32-63: "Sequence Number"
+    64-95: "Acknowledgment Number"
+    96-99: "Data Offset"
+    100-105: "Reserved"
+    106: "URG"
+    107: "ACK"
+    108: "PSH"
+    109: "RST"
+    110: "SYN"
+    111: "FIN"
+    112-127: "Window Size"
+    128-143: "Checksum"
+    144-159: "Urgent Pointer"
+    160-191: "Options and Padding"`
+  },
+  {
+    title: 'Kanban Board',
+    category: 'hot',
+    badge: 'Hot',
+    code: `kanban
+    Todo
+      Design API schema
+      Write unit tests
+      Setup CI pipeline
+    In Progress
+      Build auth module
+      Frontend components
+    Review
+      Database migration
+    Done
+      Project scaffolding
+      Docker setup`
+  },
+  {
+    title: 'Architecture Diagram',
+    category: 'hot',
+    badge: 'Hot',
+    code: `architecture-beta
+    group cloud(cloud)[AWS Cloud]
+    group vpc(cloud)[VPC] in cloud
+    group public(cloud)[Public Subnet] in vpc
+    group private(cloud)[Private Subnet] in vpc
+
+    service users(internet)[Users] 
+    service alb(server)[ALB] in public
+    service ecs(server)[ECS Cluster] in private
+    service rds(database)[RDS PostgreSQL] in private
+    service s3(disk)[S3 Bucket] in cloud
+
+    users:R --> L:alb
+    alb:R --> L:ecs
+    ecs:R --> L:rds
+    ecs:B --> T:s3`
+  }
+
+  {
+    title: 'Radar Chart',
+    category: 'hot',
+    badge: 'Hot',
+    code: `radar-beta
+    title Developer Skills Assessment
+    axis Design, Backend, Frontend, DevOps, Testing, Communication
+    showLegend
+    max 10
+    curve Senior Dev{8, 9, 7, 6, 8, 7}
+    curve Junior Dev{4, 5, 6, 3, 4, 8}
+    curve DevOps Eng{3, 6, 4, 10, 7, 5}`
+  },
+  {
+    title: 'Treemap',
+    category: 'hot',
+    badge: 'Hot',
+    code: `treemap-beta
+    "Cloud Infrastructure Cost"
+        "Compute"
+            "EC2 Instances": 45000
+            "Lambda Functions": 12000
+            "ECS Fargate": 18000
+        "Storage"
+            "S3 Buckets": 8000
+            "EBS Volumes": 5000
+            "Glacier": 2000
+        "Database"
+            "RDS PostgreSQL": 22000
+            "DynamoDB": 15000
+            "ElastiCache": 9000
+        "Networking"
+            "CloudFront": 7000
+            "NAT Gateway": 4000
+            "Route 53": 1500`
+  },
+  {
+    title: 'Venn Diagram',
+    category: 'hot',
+    badge: 'Hot',
+    code: `venn-beta
+    set A["Frontend"]
+    set B["Backend"]
+    set C["DevOps"]
+    union A, B
+        text "Full Stack"
+    union B, C
+        text "SRE"
+    union A, C
+        text "Platform UI"
+    union A, B, C
+        text "Unicorn"`
+  },
+
+];
+
+// Render functions
+function createBadge(category) {
+  const map = {
+    stable: 'badge-stable',
+    hot: 'badge-hot',
+    new: 'badge-new',
+    experimental: 'badge-experimental'
+  };
+  const labels = { stable: '✅ Stable', hot: '🔥 Hot', new: '🆕 New', experimental: '🦺 Experimental' };
+  return `<span class="badge ${map[category]}">${labels[category]}</span>`;
+}
+
+function renderDiagrams(filter = 'all') {
+  const container = document.getElementById('diagrams');
+  const filtered = filter === 'all' ? diagrams : diagrams.filter(d => d.category === filter);
+
+  container.innerHTML = filtered.map((d, i) => `
+    <div class="diagram-card ${d.category === 'hot' ? 'fire-card' : ''}" data-category="${d.category}">
+      <div class="card-header">
+        <div class="card-title">
+          <span>${d.title}</span>
+          ${createBadge(d.category)}
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="mermaid-wrapper">
+          <pre class="mermaid">${escapeHtml(d.code)}</pre>
+        </div>
+      </div>
+      <div class="code-toggle" onclick="toggleCode(this)">
+        <span>▶</span> View Mermaid Source Code
+      </div>
+      <div class="code-block">
+        <pre>${escapeHtml(d.code)}</pre>
+      </div>
+    </div>
+  `).join('');
+
+  // Re-initialize mermaid for new content
+  mermaid.run();
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function toggleCode(el) {
+  const codeBlock = el.nextElementSibling;
+  const arrow = el.querySelector('span');
+  codeBlock.classList.toggle('open');
+  arrow.textContent = codeBlock.classList.contains('open') ? '▼' : '▶';
+  el.innerHTML = `<span>${arrow.textContent}</span> ${codeBlock.classList.contains('open') ? 'Hide' : 'View'} Mermaid Source Code`;
+}
+
+// Tab navigation
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderDiagrams(tab.dataset.filter);
+  });
+});
+
+// Initialize mermaid
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'default',
+  securityLevel: 'loose',
+  fontFamily: 'Segoe UI, system-ui, sans-serif'
+});
+
+// Initial render
+renderDiagrams();
+</script>
+
+</body>
+</html>

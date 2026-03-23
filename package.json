@@ -1,0 +1,13 @@
+{
+  "name": "mermaid-diagrams-app",
+  "version": "1.0.0",
+  "description": "Node.js app showcasing all Mermaid.js diagram types including the latest 🔥 additions",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}
